@@ -7,6 +7,9 @@ import Upload from './pages/Upload'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import GoogleCallback from './pages/GoogleCallback'
+import TwoFactorVerify from './pages/TwoFactorVerify'
+import TwoFactorSetup from './pages/TwoFactorSetup'
 import History from './pages/History'
 import ProfileSettings from './pages/ProfileSettings'
 import Team from './pages/Team'
@@ -47,11 +50,19 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/auth/google/callback" element={<GoogleCallback />} />
+        <Route path="/2fa-verify" element={<TwoFactorVerify />} />
 
         {/* Protected routes inside AppLayout */}
         <Route path="/upload" element={
           <ProtectedRoute>
             <AppLayout><Upload /></AppLayout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/2fa-setup" element={
+          <ProtectedRoute>
+            <AppLayout><TwoFactorSetup /></AppLayout>
           </ProtectedRoute>
         } />
 

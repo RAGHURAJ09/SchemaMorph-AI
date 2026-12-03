@@ -10,6 +10,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     JSON,
+    Boolean,
 )
 from sqlalchemy.orm import declarative_base, relationship
 
@@ -31,11 +32,31 @@ class User(Base):
     middle_name = Column(String(100), nullable=True)
     last_name = Column(String(100), nullable=True)
     email = Column(String(255), unique=True, nullable=False)
-    password_hash = Column(String(255), nullable=False)
+    password_hash = Column(String(255), nullable=True)  # nullable for Google OAuth users
+    provider = Column(String(50), default="local", nullable=False)  # 'local' or 'google'
+    google_id = Column(String(255), unique=True, nullable=True)  # Google sub claim
+    profile_picture = Column(String(500), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now)
 
     # Relationships
     projects = relationship("Project", back_populates="user", cascade="all, delete-orphan")
+    two_factor_auth = relationship("TwoFactorAuth", back_populates="user", uselist=False, cascade="all, delete-orphan")
+
+
+class TwoFactorAuth(Base):
+    """TOTP two-factor authentication settings for a user."""
+    __tablename__ = "two_factor_auth"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True, unique=True)
+    secret = Column(String(255), nullable=False)  # base32-encoded TOTP secret
+    is_enabled = Column(Boolean, default=False, nullable=False)
+    backup_codes = Column(JSON, nullable=True)  # list of {"code": "<bcrypt hash>", "used": bool}
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+    # Relationships
+    user = relationship("User", back_populates="two_factor_auth")
 
 
 class Project(Base):

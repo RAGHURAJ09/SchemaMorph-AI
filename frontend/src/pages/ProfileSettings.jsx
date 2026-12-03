@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
+import { getTwoFactorStatus, disableTwoFactor } from '../api/client'
 
 /* Section wrapper */
 function Section({ title, description, children }) {
@@ -119,7 +120,39 @@ export default function ProfileSettings() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState('')
 
+  const [twoFactor, setTwoFactor] = useState({ is_enabled: false, loading: true })
+  const [disablePwd, setDisablePwd] = useState('')
+  const [disabling, setDisabling] = useState(false)
+
   const initial = user?.email?.charAt(0)?.toUpperCase() || 'U'
+
+  const fetchTwoFactorStatus = async () => {
+    try {
+      const data = await getTwoFactorStatus()
+      setTwoFactor({ is_enabled: data.is_enabled, loading: false })
+    } catch (err) {
+      setTwoFactor({ is_enabled: false, loading: false })
+    }
+  }
+
+  useEffect(() => {
+    fetchTwoFactorStatus()
+  }, [])
+
+  const handleDisableTwoFactor = async () => {
+    if (!disablePwd) return toast.error('Please enter your password to disable 2FA.')
+    setDisabling(true)
+    try {
+      await disableTwoFactor(disablePwd)
+      setDisablePwd('')
+      setTwoFactor({ is_enabled: false, loading: false })
+      toast.success('Two-factor authentication disabled.')
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Failed to disable 2FA.')
+    } finally {
+      setDisabling(false)
+    }
+  }
 
   const handleSavePassword = async () => {
     if (!currentPwd || !newPwd || !confirmPwd) return toast.error('Fill in all fields.')
@@ -208,6 +241,78 @@ export default function ProfileSettings() {
         >
           {pwdLoading ? 'Saving...' : 'Update Password'}
         </button>
+      </Section>
+
+      {/* Two-Factor Authentication */}
+      <Section title="Two-Factor Authentication" description="Add a second login step with an authenticator app">
+        {twoFactor.loading ? (
+          <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', fontFamily: 'Inter, sans-serif' }}>
+            Loading 2FA status…
+          </p>
+        ) : twoFactor.is_enabled ? (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+              <span style={{
+                width: 10, height: 10, borderRadius: '50%',
+                background: '#1D9E75', display: 'inline-block',
+              }} />
+              <span style={{ fontSize: 13, color: '#1D9E75', fontWeight: 600, fontFamily: 'Space Grotesk, sans-serif' }}>
+                2FA is enabled
+              </span>
+            </div>
+            <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.5)', fontFamily: 'Inter, sans-serif' }}>
+              Two-factor authentication is active. A 6-digit code from your authenticator app is required at login.
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <input
+                  type="password"
+                  value={disablePwd}
+                  onChange={e => setDisablePwd(e.target.value)}
+                  placeholder="Account password"
+                  style={{ flex: 1, padding: '10px 14px', background: 'rgba(255,255,255,0.04)', border: '0.5px solid rgba(255,255,255,0.12)', borderRadius: 10, color: '#fff', outline: 'none', fontSize: 13, fontFamily: 'Inter, sans-serif' }}
+                />
+                <button
+                  onClick={handleDisableTwoFactor}
+                  disabled={disabling || !disablePwd}
+                  style={{ padding: '10px 16px', background: 'rgba(248,113,113,0.1)', border: '0.5px solid rgba(248,113,113,0.25)', borderRadius: 10, color: '#f87171', fontSize: 13, fontWeight: 600, fontFamily: 'Space Grotesk, sans-serif', cursor: disabling || !disablePwd ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
+                >
+                  {disabling ? 'Disabling...' : 'Disable 2FA'}
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+              <span style={{
+                width: 10, height: 10, borderRadius: '50%',
+                background: 'rgba(255,255,255,0.2)', display: 'inline-block',
+              }} />
+              <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', fontWeight: 600, fontFamily: 'Space Grotesk, sans-serif' }}>
+                2FA is not configured
+              </span>
+            </div>
+            <p style={{ margin: '0 0 16px', fontSize: 12, color: 'rgba(255,255,255,0.5)', fontFamily: 'Inter, sans-serif' }}>
+              Enable two-factor authentication to require a 6-digit code from your authenticator app (Google Authenticator, Authy, etc.) at login.
+            </p>
+            <button
+              onClick={() => navigate('/2fa-setup')}
+              style={{
+                padding: '10px 22px',
+                background: 'rgba(29,158,117,0.1)',
+                border: '1px solid rgba(29,158,117,0.25)',
+                borderRadius: 10, color: '#1D9E75',
+                fontSize: 13, fontWeight: 600, fontFamily: 'Space Grotesk, sans-serif',
+                cursor: 'pointer', transition: 'all 0.2s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(29,158,117,0.2)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'rgba(29,158,117,0.1)'}
+            >
+              Set up Two-Factor Authentication
+            </button>
+          </>
+        )}
       </Section>
 
       {/* Notifications */}

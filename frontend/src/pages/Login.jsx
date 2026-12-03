@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { login } from '../api/client'
+import { login, loginWithGoogle } from '../api/client'
+import { GoogleLogin } from '@react-oauth/google'
 import useAuthStore from '../store/authStore'
 import FloatingNav from '../components/FloatingNav'
 import Background3D from '../components/Background3D'
 import Captcha from '../components/Captcha'
-
 // Eye icons for show/hide password
 const EyeIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -33,6 +33,8 @@ export default function Login() {
   const token = useAuthStore((state) => state.token)
   const setToken = useAuthStore((state) => state.setToken)
   const setUser = useAuthStore((state) => state.setUser)
+  const setTempToken = useAuthStore((state) => state.setTempToken)
+  const setRequires2fa = useAuthStore((state) => state.setRequires2fa)
 
   // If already logged in, redirect to upload
   useEffect(() => {
@@ -54,6 +56,17 @@ export default function Login() {
     setLoading(true)
     try {
       const data = await login(email, password)
+
+      // Two-factor authentication required: issue a temp token and show the 2FA screen
+      if (data.requires_2fa) {
+        setTempToken(data.temp_token)
+        setRequires2fa(true)
+        setUser({ email: email.trim().toLowerCase() })
+        toast.success('Password verified. Please enter your 2FA code.')
+        navigate('/2fa-verify')
+        return
+      }
+
       setToken(data.access_token)
       setUser({ email: email.trim().toLowerCase() })
       toast.success('Logged in successfully!')
@@ -69,6 +82,39 @@ export default function Login() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setLoading(true)
+    try {
+      const data = await loginWithGoogle(credentialResponse.credential)
+
+      if (data.requires_2fa) {
+        setTempToken(data.temp_token)
+        setRequires2fa(true)
+        setUser({ email: data.email })
+        toast.success('Google account verified. Please enter your 2FA code.')
+        navigate('/2fa-verify')
+        return
+      }
+
+      setToken(data.access_token)
+      setUser({ email: data.email })
+      toast.success('Logged in with Google successfully!')
+      navigate('/upload')
+    } catch (err) {
+      if (!err.response) {
+        toast.error('Cannot connect to backend server. Please verify the server is running on port 8000.')
+      } else {
+        toast.error(err.response?.data?.detail || 'Google login failed')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGoogleError = () => {
+    toast.error('Google login was cancelled or failed.')
   }
 
 
@@ -155,6 +201,25 @@ export default function Login() {
               {loading ? 'Logging in...' : 'Log In'}
             </button>
 
+            {/* Divider */}
+            <div style={{ marginTop: 20, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>Or continue with</span>
+              <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
+            </div>
+
+            {/* Google Sign-In */}
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
+                theme="filled_black"
+                size="large"
+                shape="rectangular"
+                text="continue_with"
+                width="368"
+              />
+            </div>
 
         </form>
 

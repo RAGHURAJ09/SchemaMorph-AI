@@ -4,9 +4,12 @@ Handles password hashing, token creation, and current user extraction.
 """
 import os
 import re
+import base64
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple, List
 from dotenv import load_dotenv, find_dotenv
+
+import pyotp
 
 load_dotenv(find_dotenv())
 
@@ -115,3 +118,79 @@ def get_optional_user_id(token: str = Depends(oauth2_scheme)) -> Optional[str]:
     if token is None:
         return None
     return decode_token(token)
+
+
+# ---------------------------------------------------------------------------
+# TOTP (Two-Factor Authentication) utilities
+# ---------------------------------------------------------------------------
+
+TOTP_ISSUER = "SchemaMorph AI"
+TEMP_TOKEN_EXPIRE_MINUTES = 10  # short-lived token used only for 2FA verification
+
+
+def generate_totp_secret() -> str:
+    """Generate a random base32-encoded TOTP secret key."""
+    return pyotp.random_base32()
+
+
+def get_totp_provisioning_uri(secret: str, email: str) -> str:
+    """
+    Build the otpauth:// provisioning URI for authenticator apps.
+    Users can scan this QR code or manually enter the secret.
+    """
+    totp = pyotp.TOTP(secret)
+    return totp.provisioning_uri(name=email, issuer_name=TOTP_ISSUER)
+
+
+def verify_totp_code(secret: str, code: str) -> bool:
+    """Verify a 6-digit TOTP code against the given secret (with a small time window)."""
+    if not secret or not code:
+        return False
+    totp = pyotp.TOTP(secret)
+    return totp.verify(code, valid_window=1)
+
+
+def generate_backup_codes(count: int = 8) -> List[str]:
+    """Generate random alphanumeric backup codes (one-time use)."""
+    codes = []
+    for _ in range(count):
+        raw = base64.b32encode(os.urandom(5)).decode("utf-8")[:8]
+        codes.append(raw)
+    return codes
+
+
+def hash_backup_code(code: str) -> str:
+    """Hash a backup code using bcrypt (same context as passwords)."""
+    return pwd_context.hash(code)
+
+
+def verify_backup_code(plain_code: str, hashed_code: str) -> bool:
+    """Verify a plain backup code against its bcrypt hash."""
+    if not plain_code or not hashed_code:
+        return False
+    try:
+        return pwd_context.verify(plain_code, hashed_code)
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Short-lived temporary token (used for the 2FA verification step of login)
+# ---------------------------------------------------------------------------
+
+def create_temp_token(user_id: str, purpose: str = "2fa") -> str:
+    """Create a short-lived JWT for a specific verification purpose (e.g. 2FA)."""
+    expire = datetime.now(timezone.utc) + timedelta(minutes=TEMP_TOKEN_EXPIRE_MINUTES)
+    payload = {"sub": user_id, "purpose": purpose, "exp": expire}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def decode_temp_token(token: str, purpose: str = "2fa") -> Optional[str]:
+    """Decode a temp token and return user_id if it matches the expected purpose and is valid."""
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("purpose") != purpose:
+            return None
+        return payload.get("sub")
+    except JWTError:
+        return None

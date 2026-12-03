@@ -25,6 +25,8 @@ python-jose[cryptography]==3.5.0
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1
 cryptography>=42.0.0
+pyotp==2.8.0
+google-auth==2.56.3
 
 # Utilities
 python-dotenv==1.0.1

@@ -35,3 +35,25 @@ app.include_router(api_router, prefix="/api/v1")
 @app.get("/health", tags=["System"])
 def health_check():
     return {"status": "ok", "service": "SchemaMorph AI"}
+
+
+@app.get("/v1/models", tags=["System"])
+def list_models():
+    """Available AI models used by SchemaMorph AI."""
+    return {
+        "object": "list",
+        "data": [
+            {
+                "id": "gemini-2.0-flash-exp",
+                "object": "model",
+                "owned_by": "google",
+                "capabilities": ["semantic_narration", "domain_naming", "api_boundary_suggestion"],
+            },
+            {
+                "id": "deterministic-louvain",
+                "object": "model",
+                "owned_by": "schemamorph",
+                "capabilities": ["graph_partitioning", "community_detection", "service_boundary_extraction"],
+            },
+        ],
+    }

@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
-import { register } from '../api/client'
+import { register, loginWithGoogle } from '../api/client'
+import { GoogleLogin } from '@react-oauth/google'
 import FloatingNav from '../components/FloatingNav'
 import Background3D from '../components/Background3D'
 import Captcha from '../components/Captcha'
@@ -44,6 +46,10 @@ export default function Register() {
   const captchaRef = useRef(null)
 
   const navigate = useNavigate()
+  const setToken = useAuthStore((state) => state.setToken)
+  const setUser = useAuthStore((state) => state.setUser)
+  const setTempToken = useAuthStore((state) => state.setTempToken)
+  const setRequires2fa = useAuthStore((state) => state.setRequires2fa)
 
   // Real-time password criteria evaluation
   const hasUppercase = /[A-Z]/.test(password)
@@ -126,6 +132,39 @@ export default function Register() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setLoading(true)
+    try {
+      const data = await loginWithGoogle(credentialResponse.credential)
+
+      if (data.requires_2fa) {
+        setTempToken(data.temp_token)
+        setRequires2fa(true)
+        setUser({ email: data.email })
+        toast.success('Google account verified. Please enter your 2FA code.')
+        navigate('/2fa-verify')
+        return
+      }
+
+      setToken(data.access_token)
+      setUser({ email: data.email })
+      toast.success('Account created with Google successfully!')
+      navigate('/upload')
+    } catch (err) {
+      if (!err.response) {
+        toast.error('Cannot connect to backend server. Please verify the server is running on port 8000.')
+      } else {
+        toast.error(err.response?.data?.detail || 'Google sign-up failed')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGoogleError = () => {
+    toast.error('Google sign-up was cancelled or failed.')
   }
 
   return (
@@ -349,6 +388,27 @@ export default function Register() {
           >
             {loading ? 'Creating account...' : 'Sign Up'}
           </button>
+
+            {/* Divider */}
+            <div style={{ marginTop: 20, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
+              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)', whiteSpace: 'nowrap' }}>Or continue with</span>
+              <div style={{ flex: 1, height: '0.5px', background: 'rgba(255,255,255,0.08)' }} />
+            </div>
+
+            {/* Google Sign-In */}
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+              <GoogleLogin
+                onSuccess={handleGoogleSuccess}
+                onError={handleGoogleError}
+                theme="filled_black"
+                size="large"
+                shape="rectangular"
+                text="signup_with"
+                width="378"
+              />
+            </div>
+
         </form>
 
         <p style={{ marginTop:22, textAlign:'center', fontSize:13, color:'rgba(255,255,255,0.45)' }}>

@@ -39,6 +39,11 @@ export const login = async (email, password) => {
   return data
 }
 
+export const verifyTwoFactor = async (tempToken, code) => {
+  const { data } = await api.post('/auth/2fa/verify', { temp_token: tempToken, code })
+  return data
+}
+
 export const register = async (firstName, middleName, lastName, email, password) => {
   const { data } = await api.post('/auth/register', {
     first_name: firstName.trim(),
@@ -47,6 +52,35 @@ export const register = async (firstName, middleName, lastName, email, password)
     email: email.trim().toLowerCase(),
     password,
   })
+  return data
+}
+
+// Two-Factor Authentication (2FA)
+
+export const getTwoFactorStatus = async () => {
+  const { data } = await api.get('/auth/2fa/status')
+  return data
+}
+
+export const setupTwoFactor = async () => {
+  const { data } = await api.post('/auth/2fa/setup')
+  return data
+}
+
+export const enableTwoFactor = async (code) => {
+  const { data } = await api.post('/auth/2fa/enable', { code })
+  return data
+}
+
+export const disableTwoFactor = async (password) => {
+  const { data } = await api.post('/auth/2fa/disable', { password })
+  return data
+}
+
+// Google OAuth
+
+export const loginWithGoogle = async (credential) => {
+  const { data } = await api.post('/auth/google/verify', { credential })
   return data
 }
 
