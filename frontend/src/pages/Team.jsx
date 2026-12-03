@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 import Tilt from "react-parallax-tilt"
 import { motion } from "framer-motion"
 
-/* ── Team data ────────────────────────────────────────────────────────────── */
+/* Team data */
 export const TEAM_MEMBERS = [
   {
     id: 1, name: 'Raghuraj', email: 'raghurajrajpoot2819@gmail.com',
@@ -100,7 +100,7 @@ export function MemberCard({ member }) {
   )
 }
 
-/* ── Main ────────────────────────────────────────────────────────────────── */
+/* Main */
 export default function Team() {
   return (
     <div style={{ padding: '28px 32px', maxWidth: 1200, margin: '0 auto' }}>

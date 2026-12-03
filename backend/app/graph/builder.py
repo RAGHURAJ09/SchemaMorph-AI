@@ -21,7 +21,7 @@ def build_graph(schema_result: dict, query_analyses: List[dict]) -> nx.Graph:
     tables = schema_result.get("tables", {})
     foreign_keys = schema_result.get("foreign_keys", [])
 
-    # ── Add nodes ────────────────────────────────────────────────────────────
+    # Add nodes
     for tname, tdata in tables.items():
         G.add_node(
             tname,
@@ -31,7 +31,7 @@ def build_graph(schema_result: dict, query_analyses: List[dict]) -> nx.Graph:
             incoming_fk_count=tdata.get("incoming_fk_count", 0),
         )
 
-    # ── FK edges (weight 2.0 — structural coupling) ──────────────────────────
+    # FK edges (weight 2.0 - structural coupling)
     for fk in foreign_keys:
         from_t = fk["from_table"]
         to_t = fk["to_table"]
@@ -43,7 +43,7 @@ def build_graph(schema_result: dict, query_analyses: List[dict]) -> nx.Graph:
         else:
             G.add_edge(from_t, to_t, weight=2.0, fk_count=1, co_access_count=0)
 
-    # ── Co-access edges from query analysis (weight 1.0 per shared query) ────
+    # Co-access edges from query analysis (weight 1.0 per shared query)
     for qa in query_analyses:
         if qa.get("parse_error"):
             continue
@@ -57,7 +57,7 @@ def build_graph(schema_result: dict, query_analyses: List[dict]) -> nx.Graph:
                 else:
                     G.add_edge(t1, t2, weight=1.0, fk_count=0, co_access_count=1)
 
-    # ── Compute graph centrality metrics ─────────────────────────────────────
+    # Compute graph centrality metrics
     if len(G.nodes) > 0:
         deg_centrality = nx.degree_centrality(G)
         try:

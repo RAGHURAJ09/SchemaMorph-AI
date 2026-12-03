@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 
 
-# ── Schema Upload ────────────────────────────────────────────────────────────
+# Schema upload
 
 class SchemaUploadResponse(BaseModel):
     session_id: str
@@ -14,7 +14,7 @@ class SchemaUploadResponse(BaseModel):
     message: str
 
 
-# ── Query Upload ─────────────────────────────────────────────────────────────
+# Query upload
 
 class QueryUploadRequest(BaseModel):
     session_id: str
@@ -38,13 +38,13 @@ class QueryUploadResponse(BaseModel):
     message: str
 
 
-# ── Analysis Request ─────────────────────────────────────────────────────────
+# Analysis request
 
 class AnalyzeRequest(BaseModel):
     session_id: str
 
 
-# ── Analysis Response ────────────────────────────────────────────────────────
+# Analysis response
 
 class GraphNode(BaseModel):
     id: str

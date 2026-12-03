@@ -32,7 +32,7 @@ api.interceptors.response.use(
   }
 )
 
-// ── Auth ────────────────────────────────────────────────────────────────────
+// Auth
 
 export const login = async (email, password) => {
   const { data } = await api.post('/auth/login', { email: email.trim().toLowerCase(), password })
@@ -50,7 +50,7 @@ export const register = async (firstName, middleName, lastName, email, password)
   return data
 }
 
-// ── Schema ──────────────────────────────────────────────────────────────────
+// Schema
 
 export const uploadSchemaFile = async (file) => {
   const form = new FormData()
@@ -70,7 +70,7 @@ export const uploadSchemaText = async (schemaText) => {
   return data
 }
 
-// ── Queries ─────────────────────────────────────────────────────────────────
+// Queries
 
 export const uploadQueries = async (sessionId, queries) => {
   const { data } = await api.post('/upload-queries', {
@@ -80,7 +80,7 @@ export const uploadQueries = async (sessionId, queries) => {
   return data
 }
 
-// ── Analysis ─────────────────────────────────────────────────────────────────
+// Analysis
 
 export const runAnalysis = async (sessionId) => {
   const { data } = await api.post('/analyze', { session_id: sessionId })
@@ -92,7 +92,7 @@ export const getSession = async (sessionId) => {
   return data
 }
 
-// ── Projects / History ────────────────────────────────────────────────────
+// Projects / History
 
 export const getProjects = async () => {
   const { data } = await api.get('/projects')

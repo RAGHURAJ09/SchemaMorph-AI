@@ -149,7 +149,7 @@ export default function WebGLLoader({ onComplete }) {
       const cy = h / 2
 
       if (p < 0.45) {
-        // ─── PHASE 1: Character appears, bobs, glitches ───
+        // PHASE 1: Character appears, bobs, glitches
         const phase1 = p / 0.45
         const scale = Math.min(1, phase1 * 1.5)
         const bobY = Math.sin(elapsed * 4) * 6
@@ -165,7 +165,7 @@ export default function WebGLLoader({ onComplete }) {
         }
 
       } else if (p < 0.55) {
-        // ─── PHASE 2: Glitch transition (white flash) ───
+        // PHASE 2: Glitch transition (white flash)
         const phase2 = (p - 0.45) / 0.1
         const flash = Math.sin(phase2 * Math.PI)
 
@@ -187,7 +187,7 @@ export default function WebGLLoader({ onComplete }) {
         }
 
       } else if (p < 0.85) {
-        // ─── PHASE 3: Brand text on dark ───
+        // PHASE 3: Brand text on dark
         const phase3 = (p - 0.55) / 0.3
         const textAlpha = Math.min(1, phase3 * 3)
 
@@ -240,7 +240,7 @@ export default function WebGLLoader({ onComplete }) {
         drawScanlines(ctx, w, h, elapsed)
 
       } else {
-        // ─── PHASE 4: Fade out ───
+        // PHASE 4: Fade out
         const phase4 = (p - 0.85) / 0.15
         const fade = 1 - phase4
 

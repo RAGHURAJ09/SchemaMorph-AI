@@ -36,7 +36,7 @@ def parse_queries(queries: List[str]) -> List[dict]:
     return results
 
 
-# ── Private helpers ──────────────────────────────────────────────────────────
+# Private helpers
 
 def _parse_single_query(query_id: str, query_text: str) -> dict:
     stmt = sqlglot.parse_one(query_text, dialect="postgres")

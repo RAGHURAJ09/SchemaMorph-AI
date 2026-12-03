@@ -148,7 +148,7 @@ def get_cluster_summary(partition: Dict[str, int], schema_result: dict) -> List[
     return summaries
 
 
-# ── Private helpers ──────────────────────────────────────────────────────────
+# Private helpers
 
 def _merge_small_clusters(
     G: nx.Graph, partition: Dict[str, int], min_size: int

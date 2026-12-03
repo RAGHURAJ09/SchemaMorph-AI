@@ -8,7 +8,7 @@ import ServicePanel from '../components/ServicePanel'
 import QueryDiff from '../components/QueryDiff'
 import ValidationBadge from '../components/ValidationBadge'
 
-/* ── Stat card ──────────────────────────────────────────────────────────── */
+/* Stat card */
 function DashStatCard({ label, value, icon, sub, color = '#1D9E75', glow = false }) {
   return (
     <div style={{
@@ -48,7 +48,7 @@ function DashStatCard({ label, value, icon, sub, color = '#1D9E75', glow = false
   )
 }
 
-/* ── Tabs config ─────────────────────────────────────────────────────────── */
+/* Tabs config */
 const TABS = [
   { id: 'monolith',      emoji: '🏛️', label: 'Monolith Graph'      },
   { id: 'microservice',  emoji: '🏗️', label: 'Microservice Graph'  },
@@ -56,7 +56,7 @@ const TABS = [
   { id: 'queries',       label: null  },   // dynamic label added below
 ]
 
-/* ── Dashboard ─────────────────────────────────────────────────────────── */
+/* Dashboard */
 export default function Dashboard() {
   const { sessionId } = useParams()
   const navigate = useNavigate()
@@ -111,7 +111,7 @@ export default function Dashboard() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 60px)' }}>
 
-      {/* ── Stats strip ─────────────────────────────────────────────────── */}
+      {/* Stats strip */}
       <div style={{ padding: '20px 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           <DashStatCard label="Tables Analyzed"   value={tableCount}   icon="🗄️"  color="#1D9E75" glow sub="Schema nodes" />
@@ -122,7 +122,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ── Validation badge strip ───────────────────────────────────────── */}
+      {/* Validation badge strip */}
       <div style={{
         borderBottom: '1px solid rgba(255,255,255,0.06)',
         padding: '8px 24px',
@@ -134,7 +134,7 @@ export default function Dashboard() {
         <ValidationBadge validation={validation} />
       </div>
 
-      {/* ── Tab bar ─────────────────────────────────────────────────────── */}
+      {/* Tab bar */}
       <div style={{
         borderBottom: '1px solid rgba(255,255,255,0.07)',
         padding: '0 24px',
@@ -164,7 +164,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* ── Content ─────────────────────────────────────────────────────── */}
+      {/* Content */}
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
 
         {/* MONOLITH GRAPH */}
@@ -213,7 +213,7 @@ export default function Dashboard() {
   )
 }
 
-/* ── Monolith sidebar ───────────────────────────────────────────────────── */
+/* Monolith sidebar */
 function MonolithSidebar({ tableCount, fkCount, serviceCount }) {
   return (
     <div style={{ padding: 20 }}>
@@ -264,7 +264,7 @@ function MonolithSidebar({ tableCount, fkCount, serviceCount }) {
   )
 }
 
-/* ── Target Schemas view ────────────────────────────────────────────────── */
+/* Target Schemas view */
 const STRATEGY_META = {
   shared_db: {
     icon: '🗄️',

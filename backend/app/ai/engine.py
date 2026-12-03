@@ -12,7 +12,7 @@ from langchain_core.exceptions import OutputParserException
 
 from app.ai.prompts import get_analysis_prompt, format_clusters, format_queries
 
-# ── Pydantic Schemas for LangChain Output Parser ─────────────────────────────
+# Output schemas for the LangChain parser
 
 class AIServiceDef(BaseModel):
     cluster_id: int
@@ -94,7 +94,7 @@ def run_analysis(
         return _fallback(cluster_summaries, query_analyses, reason=str(e))
 
 
-# ── Fallback ─────────────────────────────────────────────────────────────────
+# Fallback when Gemini is unavailable or fails to parse
 
 def _fallback(cluster_summaries: list, query_analyses: list, reason: str = "") -> dict:
     """

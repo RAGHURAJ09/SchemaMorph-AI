@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import useAuthStore from '../store/authStore'
 import toast from 'react-hot-toast'
 
-/* ── Section wrapper ─────────────────────────────────────────────────────── */
+/* Section wrapper */
 function Section({ title, description, children }) {
   return (
     <div style={{
@@ -28,7 +28,7 @@ function Section({ title, description, children }) {
   )
 }
 
-/* ── Field ───────────────────────────────────────────────────────────────── */
+/* Field */
 function Field({ label, children }) {
   return (
     <div style={{ marginBottom: 18 }}>
@@ -61,7 +61,7 @@ function Input({ value, onChange, type = 'text', placeholder, disabled }) {
   )
 }
 
-/* ── Toggle ──────────────────────────────────────────────────────────────── */
+/* Toggle */
 function Toggle({ label, description, value, onChange }) {
   return (
     <div style={{
@@ -97,7 +97,7 @@ function Toggle({ label, description, value, onChange }) {
   )
 }
 
-/* ── Main ────────────────────────────────────────────────────────────────── */
+/* Main */
 export default function ProfileSettings() {
   const navigate = useNavigate()
   const user = useAuthStore((state) => state.user)

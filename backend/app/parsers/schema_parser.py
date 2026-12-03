@@ -44,7 +44,7 @@ def parse_schema(sql_text: str) -> dict:
         if stmt is None:
             continue
 
-        # ── CREATE TABLE ────────────────────────────────────────────────────
+        # CREATE TABLE
         if isinstance(stmt, exp.Create):
             kind = stmt.args.get("kind")
             kind_str = str(kind).upper() if kind else ""
@@ -55,11 +55,11 @@ def parse_schema(sql_text: str) -> dict:
             elif kind_str == "TYPE":
                 _process_create_type(stmt, enums)
 
-        # ── ALTER TABLE ADD CONSTRAINT ... FOREIGN KEY ───────────────────────
+        # ALTER TABLE ADD CONSTRAINT ... FOREIGN KEY
         elif isinstance(stmt, exp.AlterTable):
             _process_alter_table(stmt, tables, foreign_keys, parse_errors)
 
-    # ── Post-process: compute graph metrics ──────────────────────────────────
+    # Post-process: compute graph metrics
     _compute_table_metrics(tables, foreign_keys)
 
     return {
@@ -72,7 +72,7 @@ def parse_schema(sql_text: str) -> dict:
     }
 
 
-# ── Private helpers ──────────────────────────────────────────────────────────
+# Private helpers
 
 def _process_create_table(stmt, tables, foreign_keys, parse_errors):
     try:
@@ -92,7 +92,7 @@ def _process_create_table(stmt, tables, foreign_keys, parse_errors):
             # Table with no body — skip
             return
 
-        # ── Column definitions ───────────────────────────────────────────────
+        # Column definitions
         for col_def in schema_expr.find_all(exp.ColumnDef):
             col_name = col_def.name.lower()
             col_type_expr = col_def.args.get("kind")
@@ -122,7 +122,7 @@ def _process_create_table(stmt, tables, foreign_keys, parse_errors):
                 "is_primary_key": is_pk,
             })
 
-        # ── Table-level constraints (sqlglot 23.x puts these directly in schema.expressions) ──
+        # Table-level constraints (sqlglot 23.x puts these directly in schema.expressions)
         for expr in schema_expr.expressions:
             # Primary Key table constraint
             if isinstance(expr, exp.PrimaryKey):

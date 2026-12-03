@@ -16,7 +16,7 @@ const SVC_COLORS = [
   '#ef4444', '#84cc16',
 ]
 
-/* ── Service group container node ──────────────────────────────────────── */
+/* Service group container node */
 function ServiceGroupNode({ data }) {
   return (
     <div style={{
@@ -53,7 +53,7 @@ function ServiceGroupNode({ data }) {
   )
 }
 
-/* ── Table node inside a service ──────────────────────────────────────── */
+/* Table node inside a service */
 function ServiceTableNode({ data }) {
   return (
     <div style={{
@@ -91,7 +91,7 @@ function ServiceTableNode({ data }) {
 
 const NODE_TYPES = { svcGroup: ServiceGroupNode, svcTable: ServiceTableNode }
 
-/* ── Layout computation ──────────────────────────────────────────────── */
+/* Layout computation */
 const TBL_W = 180
 const TBL_H = 72
 const TBL_GAP = 18
@@ -165,7 +165,7 @@ function buildLayout(services) {
   return rfNodes
 }
 
-/* ── MicroserviceGraphView ─────────────────────────────────────────────── */
+/* MicroserviceGraphView */
 export default function MicroserviceGraphView({ nodes: rawNodes, edges: rawEdges, services }) {
   const rfNodes = useMemo(() => buildLayout(services), [services])
 

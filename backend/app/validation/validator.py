@@ -27,7 +27,7 @@ def validate_analysis(
     all_tables = set(schema_result.get("tables", {}).keys())
     partitioned_tables = set(partition.keys())
 
-    # ── Check 1: No orphan tables ────────────────────────────────────────────
+    # Check 1: No orphan tables
     orphans = all_tables - partitioned_tables
     if orphans:
         errors.append(
@@ -35,7 +35,7 @@ def validate_analysis(
             "This likely means they appeared after graph construction."
         )
 
-    # ── Check 2: Cross-boundary FKs ─────────────────────────────────────────
+    # Check 2: Cross-boundary FKs
     foreign_keys = schema_result.get("foreign_keys", [])
     cross_fks = [
         fk for fk in foreign_keys
@@ -58,7 +58,7 @@ def validate_analysis(
                 f"{fk['from_columns']} references {fk['to_columns']}"
             )
 
-    # ── Check 3: Verify broken queries ──────────────────────────────────────
+    # Check 3: Verify broken queries
     broken_query_ids: List[str] = []
     for qa in query_analyses:
         if qa.get("parse_error"):
@@ -77,7 +77,7 @@ def validate_analysis(
             f"{broken_query_ids}"
         )
 
-    # ── Check 4: AI output completeness ─────────────────────────────────────
+    # Check 4: AI output completeness
     expected_clusters = len(set(partition.values()))
     actual_clusters = len(ai_result.get("services", []))
     if actual_clusters != expected_clusters and ai_result.get("ai_used"):
@@ -86,7 +86,7 @@ def validate_analysis(
             f"{expected_clusters} clusters. Some services may be unnamed."
         )
 
-    # ── Check 5: Circular service dependencies ───────────────────────────────
+    # Check 5: Circular service dependencies
     service_deps: Dict[int, set] = {}
     for fk in cross_fks:
         from_s = partition.get(fk["from_table"])
@@ -111,7 +111,7 @@ def validate_analysis(
     }
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
+# Helpers
 
 def _detect_cycles(deps: Dict[int, set]) -> List[str]:
     """Simple DFS cycle detection on the service-level dependency graph."""

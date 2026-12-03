@@ -26,7 +26,7 @@ async def upload_schema(
     """
     Parse a PostgreSQL schema dump and save to Supabase/PostgreSQL.
     """
-    # ── Get raw SQL ──────────────────────────────────────────────────────────
+    # Get raw SQL
     if file is not None:
         raw = await file.read()
         try:
@@ -44,7 +44,7 @@ async def upload_schema(
     if not sql_text.strip():
         raise HTTPException(status_code=400, detail="Schema text is empty.")
 
-    # ── Parse ────────────────────────────────────────────────────────────────
+    # Parse schema
     result = parse_schema(sql_text)
 
     if result["table_count"] == 0:
@@ -56,7 +56,7 @@ async def upload_schema(
             },
         )
 
-    # ── Persist to Database ──────────────────────────────────────────────────
+    # Persist to database
     
     # 1. Create Project linked to the authenticated user
     project = Project(

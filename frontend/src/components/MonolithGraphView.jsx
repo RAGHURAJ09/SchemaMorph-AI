@@ -14,7 +14,7 @@ import dagre from '@dagrejs/dagre'
 const MONO  = '#1D9E75'
 const MONO_DIM = 'rgba(29,158,117,0.4)'
 
-/* ── Table node ──────────────────────────────────────────────────────────── */
+/* Table node */
 function MonolithNode({ data }) {
   return (
     <div
@@ -72,7 +72,7 @@ function MonolithNode({ data }) {
 
 const NODE_TYPES = { monoNode: MonolithNode }
 
-/* ── Dagre layout ─────────────────────────────────────────────────────────── */
+/* Dagre layout */
 function applyDagre(rfNodes, rfEdges) {
   const g = new dagre.graphlib.Graph()
   g.setDefaultEdgeLabel(() => ({}))
@@ -86,7 +86,7 @@ function applyDagre(rfNodes, rfEdges) {
   })
 }
 
-/* ── MonolithGraphView ──────────────────────────────────────────────────── */
+/* MonolithGraphView */
 export default function MonolithGraphView({ nodes: rawNodes, edges: rawEdges }) {
   const rfEdgesMemo = useMemo(() => rawEdges.map(e => ({
     id: `mono__${e.id}`,

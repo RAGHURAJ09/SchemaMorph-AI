@@ -42,7 +42,7 @@ jobs:
         env:
           APP_ENV: testing
           SECRET_KEY: ci-test-secret-key-do-not-use-in-prod
-        run: pytest tests/unit/ -v --tb=short --cov=app --cov-report=term-missing -x || true
+        run: pytest tests/unit/ tests/test_query_parser.py -v --tb=short --cov=app --cov-report=term-missing
 
   frontend:
     name: Frontend

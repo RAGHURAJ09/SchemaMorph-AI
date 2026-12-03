@@ -3,13 +3,13 @@ import { Canvas, useFrame, useThree, extend } from '@react-three/fiber';
 import { Effects } from '@react-three/drei';
 import * as THREE from 'three';
 
-// ── Post-processing imports (optional bloom) ─────────────────────────────────
+// Post-processing imports (optional bloom)
 // We use drei's Effects wrapper with Three.js built-in passes for lightweight bloom
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 extend({ UnrealBloomPass, RenderPass });
 
-// ── Constants ────────────────────────────────────────────────────────────────
+// Constants
 const SCHEMA_GROUPS = [
   { name: 'Users', tables: ['users', 'sessions', 'auth_tokens', 'profiles'], color: '#1D9E75', position: [4.2, 2.3, -1.8] },
   { name: 'Orders', tables: ['orders', 'order_items', 'order_status'], color: '#534AB7', position: [-4.0, 2.5, -2.5] },
@@ -26,15 +26,15 @@ const EDGES = [
 const NODE_COUNT = 120;
 const PARTICLE_COUNT = 200;
 
-// ── Reusable geometries & materials (created once) ───────────────────────────
+// Reusable geometries & materials (created once)
 const sharedSphereGeo = new THREE.SphereGeometry(0.08, 8, 8);
 const sharedSmallSphereGeo = new THREE.SphereGeometry(0.04, 6, 6);
 
-// ── Animation Speed Context ──────────────────────────────────────────────────
+// Animation Speed Context
 const SpeedContext = React.createContext(1);
 export const useAnimSpeed = () => React.useContext(SpeedContext);
 
-// ── Utility: detect reduced motion preference ───────────────────────────────
+// Utility: detect reduced motion preference
 function usePrefersReducedMotion() {
   const [prefersReduced, setPrefersReduced] = useState(false);
   useEffect(() => {
@@ -47,7 +47,7 @@ function usePrefersReducedMotion() {
   return prefersReduced;
 }
 
-// ── Utility: detect mobile ──────────────────────────────────────────────────
+// Utility: detect mobile
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -59,7 +59,7 @@ function useIsMobile() {
   return isMobile;
 }
 
-// ── Mouse tracker (normalized -1..1) ────────────────────────────────────────
+// Mouse tracker (normalized -1..1)
 function useMousePosition() {
   const mouse = useRef({ x: 0, y: 0 });
   useEffect(() => {
@@ -73,7 +73,7 @@ function useMousePosition() {
   return mouse;
 }
 
-// ── Scroll tracker (normalized 0..1 with smoothed interpolation & velocity) ──
+// Scroll tracker (normalized 0..1 with smoothed interpolation & velocity)
 function useScrollProgress(enabled = true) {
   const scroll = useRef({ current: 0, target: 0, velocity: 0 });
   useEffect(() => {
@@ -126,9 +126,7 @@ function useScrollProgress(enabled = true) {
   return scroll;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // CENTRAL DATABASE CYLINDER
-// ═══════════════════════════════════════════════════════════════════════════════
 function CentralDatabase({ reducedMotion, isMobile, scroll, enableScroll = true }) {
   const groupRef = useRef();
   const ringsRef = useRef([]);
@@ -209,9 +207,7 @@ function CentralDatabase({ reducedMotion, isMobile, scroll, enableScroll = true 
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // SCHEMA NODES – instanced spheres for the scattered network
-// ═══════════════════════════════════════════════════════════════════════════════
 function NetworkNodes({ reducedMotion, isMobile }) {
   const meshRef = useRef();
   const count = isMobile ? 50 : NODE_COUNT;
@@ -290,9 +286,7 @@ function NetworkNodes({ reducedMotion, isMobile }) {
 
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // DEPENDENCY EDGES – lines connecting schema groups with flowing particles
-// ═══════════════════════════════════════════════════════════════════════════════
 function DependencyEdges({ reducedMotion, scroll, enableScroll = true }) {
   const linesRef = useRef();
 
@@ -355,9 +349,7 @@ function EdgeParticle({ from, to, index, scroll, enableScroll = true }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // SCHEMA GROUP NODES – larger spheres at group positions with glow
-// ═══════════════════════════════════════════════════════════════════════════════
 function SchemaGroupNodes({ reducedMotion, scroll, enableScroll = true }) {
   const groupsRef = useRef([]);
   const speedMultiplier = useAnimSpeed();
@@ -408,9 +400,7 @@ function SchemaGroupNodes({ reducedMotion, scroll, enableScroll = true }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // HOLOGRAPHIC PANELS – floating transparent rectangles
-// ═══════════════════════════════════════════════════════════════════════════════
 function HolographicPanels({ reducedMotion }) {
   const panelsRef = useRef([]);
   const speedMultiplier = useAnimSpeed();
@@ -462,9 +452,7 @@ function HolographicPanels({ reducedMotion }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // FLOATING MINI DATABASES – smaller cylinder structures at varying depths
-// ═══════════════════════════════════════════════════════════════════════════════
 function FloatingMiniDatabases({ reducedMotion }) {
   const refs = useRef([]);
   const miniGeo = useMemo(() => new THREE.CylinderGeometry(0.25, 0.25, 0.12, 16), []);
@@ -508,9 +496,7 @@ function FloatingMiniDatabases({ reducedMotion }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // AMBIENT PARTICLES – instanced small points drifting through space
-// ═══════════════════════════════════════════════════════════════════════════════
 function AmbientParticles({ reducedMotion, isMobile }) {
   const meshRef = useRef();
   const count = isMobile ? 80 : PARTICLE_COUNT;
@@ -561,9 +547,7 @@ function AmbientParticles({ reducedMotion, isMobile }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // REFLECTIVE GRID FLOOR
-// ═══════════════════════════════════════════════════════════════════════════════
 function GridFloor() {
   return (
     <group position={[0, -5, -3]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -583,9 +567,7 @@ function GridFloor() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // PULSING RELATIONSHIP HIGHLIGHTS – edges that glow sequentially
-// ═══════════════════════════════════════════════════════════════════════════════
 function PulsingHighlights({ reducedMotion }) {
   const meshRefs = useRef([]);
   const speedMultiplier = useAnimSpeed();
@@ -628,9 +610,7 @@ function PulsingHighlights({ reducedMotion }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // CAMERA CONTROLLER – cinematic multi-phase trajectory + mouse parallax + scroll
-// ═══════════════════════════════════════════════════════════════════════════════
 function CameraController({ mouse, scroll, reducedMotion, enableScroll = true }) {
   const { camera } = useThree();
   const currentPos = useRef(new THREE.Vector3(0, 0, 10));
@@ -698,9 +678,7 @@ function CameraController({ mouse, scroll, reducedMotion, enableScroll = true })
   return null;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // NETWORK BREATHING – subtle light intensity modulation
-// ═══════════════════════════════════════════════════════════════════════════════
 function NetworkBreathing({ reducedMotion }) {
   const lightRef = useRef();
   const speedMultiplier = useAnimSpeed();
@@ -714,9 +692,7 @@ function NetworkBreathing({ reducedMotion }) {
   return <ambientLight ref={lightRef} intensity={0.2} color="#8ab4f8" />;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // DECOMPOSITION SEQUENCE – occasional visual transformation
-// ═══════════════════════════════════════════════════════════════════════════════
 function DecompositionSequence({ reducedMotion }) {
   const groupsRef = useRef([]);
   const speedMultiplier = useAnimSpeed();
@@ -752,9 +728,7 @@ function DecompositionSequence({ reducedMotion }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // BLOOM POST-PROCESSING
-// ═══════════════════════════════════════════════════════════════════════════════
 function BloomEffect({ isMobile }) {
   const { size } = useThree();
 
@@ -767,9 +741,7 @@ function BloomEffect({ isMobile }) {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // VISIBILITY-BASED PAUSE
-// ═══════════════════════════════════════════════════════════════════════════════
 function VisibilityPause() {
   const { gl } = useThree();
 
@@ -789,9 +761,7 @@ function VisibilityPause() {
   return null;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // WORLD CONTAINER – continuous 3D orbital rotation and depth glide on scroll
-// ═══════════════════════════════════════════════════════════════════════════════
 function WorldContainer({ scroll, mouse, enableScroll = true, children }) {
   const groupRef = useRef();
   const smoothScroll = useRef(0);
@@ -827,9 +797,7 @@ function WorldContainer({ scroll, mouse, enableScroll = true, children }) {
   return <group ref={groupRef}>{children}</group>;
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // SCENE (assembles everything inside Canvas)
-// ═══════════════════════════════════════════════════════════════════════════════
 function Scene({ mouse, scroll, reducedMotion, isMobile, enableScroll = true }) {
   return (
     <>
@@ -887,9 +855,7 @@ function Scene({ mouse, scroll, reducedMotion, isMobile, enableScroll = true }) 
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // WEBGL FALLBACK
-// ═══════════════════════════════════════════════════════════════════════════════
 function WebGLFallback() {
   return (
     <div style={{
@@ -900,9 +866,7 @@ function WebGLFallback() {
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // MAIN EXPORT
-// ═══════════════════════════════════════════════════════════════════════════════
 export default function Background3D({ speedMultiplier = 1, enableScroll = true }) {
   const mouse = useMousePosition();
   const scroll = useScrollProgress(enableScroll);

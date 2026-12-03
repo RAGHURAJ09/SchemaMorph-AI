@@ -1,14 +1,6 @@
 """
 Analysis endpoint - orchestrates the full pipeline:
 schema -> graph -> cluster -> AI -> validate -> report
-Persists and reads from PostgreSQL via SQLAlchemy.
-
-FIXES applied:
-  Bug 1: column_count, primary_keys, per-table foreign_keys reconstructed from columns_metadata
-  Bug 2: _compute_table_metrics called after DB reconstruction (is_hub / is_isolated)
-  Bug 3: joinedload for FK deps (no N+1 lazy-load)
-  Bug 4: query all_tables re-parsed with query_parser (was always [])
-  Bug 5: table_count / fk_count set on schema_result (was missing -> AI prompt got 0/0)
 """
 import asyncio
 import os
@@ -54,7 +46,7 @@ async def analyze(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found.")
 
-    # ---- 1. Load ParsedTables from DB ----------------------------------------
+    # 1. Load parsed tables from DB
     tables = db.query(ParsedTable).filter(
         ParsedTable.project_id == project.id
     ).all()
@@ -72,7 +64,7 @@ async def analyze(
             ),
         )
 
-    # ---- 2. Eager-load FK dependencies (Bug 3 fix: avoids N+1 lazy-load) -----
+    # 2. Eager-load FK dependencies to avoid N+1 lazy loads
     deps = (
         db.query(TableDependency)
         .filter(TableDependency.project_id == project.id)
@@ -102,10 +94,7 @@ async def analyze(
             if from_tname in table_fk_lookup:
                 table_fk_lookup[from_tname].append(fk_entry)
 
-    # ---- 3. Reconstruct full schema_result (Bugs 1, 5 fix) -------------------
-    # Derive column_count, primary_keys, and per-table foreign_keys from the
-    # columns_metadata JSON stored in parsed_tables.  Also set table_count and
-    # fk_count so the AI prompt receives real numbers (was 0/0 before).
+    # 3. Reconstruct schema_result from stored table metadata
     schema_tables = {}
     for t in tables:
         cols = t.columns_metadata or []
@@ -133,12 +122,10 @@ async def analyze(
         "fk_count":     len(foreign_keys_list),
     }
 
-    # Bug 2 fix: recompute hub / isolated / incoming_fk_count metrics
+    # Recompute hub, isolated, and incoming FK counts
     _compute_table_metrics(schema_result["tables"], schema_result["foreign_keys"])
 
-    # ---- 4. Reconstruct query_analyses with real all_tables (Bug 4 fix) ------
-    # Re-parse each saved query text so all_tables is populated for the
-    # graph builder's co-access edge weighting.
+    # 4. Re-parse saved queries so all_tables is populated for co-access edges
     queries = db.query(WorkloadQuery).filter(
         WorkloadQuery.project_id == project.id
     ).all()
@@ -152,7 +139,7 @@ async def analyze(
     else:
         query_analyses = []
 
-    # ---- 5. Build graph & Cluster --------------------------------------------
+    # 5. Build graph and run clustering
     graph = build_graph(schema_result, query_analyses)
     if len(graph.nodes) == 0:
         raise HTTPException(status_code=422, detail="Graph is empty.")
@@ -160,10 +147,7 @@ async def analyze(
     partition, modularity, timeout_warning = cluster_graph_with_timeout(graph, timeout=10)
     cluster_summaries = get_cluster_summary(partition, schema_result)
 
-    # ---- 6. AI narration (LangChain / Gemini) --------------------------------
-    # Keep the deterministic graph result responsive when the external AI API
-    # is slow or unavailable. The worker may finish later, but this request
-    # returns a complete fallback report instead of hanging.
+    # 6. AI narration (LangChain / Gemini)
     ai_timeout = max(1, int(os.getenv("AI_ANALYSIS_TIMEOUT_SECONDS", "8")))
     try:
         ai_result = await asyncio.wait_for(
@@ -186,11 +170,11 @@ async def analyze(
             timeout_warning
         ] + ai_result.get("general_recommendations", [])
 
-    # ---- 7. Validate & Serialize ---------------------------------------------
+    # 7. Validate and serialize
     validation_result = validate_analysis(partition, ai_result, query_analyses, schema_result)
     graph_data = serialize_graph(graph, partition)
 
-    # ---- 8. Persist Results to DB --------------------------------------------
+    # 8. Persist results to DB
     run = AnalysisRun(
         project_id=project.id,
         status="COMPLETED",
@@ -198,6 +182,7 @@ async def analyze(
     )
     db.add(run)
     db.flush()  # get run.id before inserting children
+    run_id = run.id
 
     for svc in ai_result.get("services", []):
         boundary = ServiceBoundary(
@@ -219,7 +204,7 @@ async def analyze(
 
     db.commit()
 
-    # ---- 9. Assemble & return report -----------------------------------------
+    # 9. Assemble and return report
     report = generate_report(
         session_id=request.session_id,
         schema_result=schema_result,
@@ -232,7 +217,7 @@ async def analyze(
         validation_result=validation_result,
         graph_data=graph_data,
     )
-    report["run_id"] = run.id
+    report["run_id"] = run_id
 
     run.report_data = report
     db.commit()

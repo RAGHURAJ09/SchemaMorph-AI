@@ -43,12 +43,12 @@ export default function App() {
         }}
       />
       <Routes>
-        {/* ── Public routes ── */}
+        {/* Public routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* ── Protected routes inside AppLayout ── */}
+        {/* Protected routes inside AppLayout */}
         <Route path="/upload" element={
           <ProtectedRoute>
             <AppLayout><Upload /></AppLayout>

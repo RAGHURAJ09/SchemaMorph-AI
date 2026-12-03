@@ -4,7 +4,7 @@ import useAuthStore from "../store/authStore";
 import Tilt from "react-parallax-tilt";
 import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
 import { TEAM_MEMBERS } from "./Team";
-/* ─── Data ─────────────────────────────────────────────────── */
+/* Data */
 import Background3D from "../components/Background3D";
 import HolographicOverlay from "../components/HolographicOverlay";
 const TEAM = [
@@ -39,9 +39,9 @@ const SERVICES = [
 ];
 const EDGES = [[0, 1], [0, 3], [1, 2], [1, 3], [2, 4], [3, 4], [4, 5], [1, 5]];
 
-/* ─── Graph Background Canvas removed for 3D version ───────────────────────────────── */
+/* Graph Background Canvas removed for 3D version */
 
-/* ─── Dashboard Canvas (drag-interactive) ───────────────────── */
+/* Dashboard Canvas (drag-interactive) */
 function DashboardCanvas() {
   const canvasRef = useRef(null);
   const servicesRef = useRef(SERVICES.map(s => ({ ...s })));
@@ -324,7 +324,7 @@ function DashboardCanvas() {
   return <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />;
 }
 
-/* ─── Tilt Card ─────────────────────────────────────────────── */
+/* Tilt Card */
 function TiltCard({ children, style = {} }) {
   const ref = useRef(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0, gx: 50, gy: 50 });
@@ -350,7 +350,7 @@ function TiltCard({ children, style = {} }) {
   );
 }
 
-/* ─── Typewriter ─────────────────────────────────────────────── */
+/* Typewriter */
 function TypewriterText({ text, delay = 200, speed = 52 }) {
   const [displayed, setDisplayed] = useState("");
   const [started, setStarted] = useState(false);
@@ -363,7 +363,7 @@ function TypewriterText({ text, delay = 200, speed = 52 }) {
   return <span>{displayed}{displayed.length < text.length && started && <span style={{ opacity: .5, animation: "blink 1s step-end infinite" }}>|</span>}</span>;
 }
 
-/* ─── Counter ────────────────────────────────────────────────── */
+/* Counter */
 function AnimCounter({ target, suffix = "", delay = 0 }) {
   const [count, setCount] = useState(0); const ref = useRef(null);
   useEffect(() => {
@@ -381,7 +381,7 @@ function AnimCounter({ target, suffix = "", delay = 0 }) {
   return <span ref={ref}>{count}{suffix}</span>;
 }
 
-/* ─── Cybernetic Scroll Progress Bar ─────────────────────────── */
+/* Cybernetic Scroll Progress Bar */
 function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -405,7 +405,7 @@ function ScrollProgressBar() {
   );
 }
 
-/* ─── Scroll-to-Top Floating Button ──────────────────────────── */
+/* Scroll-to-Top Floating Button */
 function ScrollToTopButton() {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -453,7 +453,7 @@ function ScrollToTopButton() {
   );
 }
 
-/* ─── Step Row (Connected Laser Pipeline) ─────────────────────── */
+/* Step Row (Connected Laser Pipeline) */
 function StepRow({ step, i, isLast }) {
   return (
     <motion.div
@@ -530,7 +530,7 @@ function StepRow({ step, i, isLast }) {
   );
 }
 
-/* ─── Fade-in wrapper ────────────────────────────────────────── */
+/* Fade-in wrapper */
 function FadeIn({ children, i = 0, style = {} }) {
   return (
     <motion.div
@@ -545,7 +545,7 @@ function FadeIn({ children, i = 0, style = {} }) {
   );
 }
 
-/* ─── Navbar ─────────────────────────────────────────────────── */
+/* Navbar */
 function NavBar({ page, setPage }) {
   const navigate = useNavigate();
   const token = useAuthStore(s => s.token);
@@ -796,7 +796,7 @@ function NavBar({ page, setPage }) {
   );
 }
 
-/* ─── Hero ───────────────────────────────────────────────────── */
+/* Hero */
 function HeroSection() {
   const navigate = useNavigate();
   const token = useAuthStore(s => s.token);
@@ -876,7 +876,7 @@ function HeroSection() {
   );
 }
 
-/* ─── Dashboard Preview Section ──────────────────────────────── */
+/* Dashboard Preview Section */
 function DashboardSection() {
   return (
     <section id="dashboard" style={{ background: "transparent", padding: "100px 24px 80px", position: "relative" }}>
@@ -982,7 +982,7 @@ function DashboardSection() {
   );
 }
 
-/* ─── How it works ───────────────────────────────────────────── */
+/* How it works */
 function HowSection() {
   return (
     <section id="how" style={{ background: "transparent", padding: "100px 24px 80px", position: "relative" }}>
@@ -1019,7 +1019,7 @@ function HowSection() {
   );
 }
 
-/* ─── Features ───────────────────────────────────────────────── */
+/* Features */
 function FeaturesSection() {
   return (
     <section id="features" style={{ background: "transparent", padding: "100px 24px 80px", position: "relative" }}>
@@ -1068,7 +1068,7 @@ function FeaturesSection() {
   );
 }
 
-/* ─── Team Page ──────────────────────────────────────────────── */
+/* Team Page */
 
 function SimpleMemberCard({ member }) {
   const ROLE_COLORS = {
@@ -1183,7 +1183,7 @@ function TeamPage() {
   );
 }
 
-/* ─── Main Landing Page ──────────────────────────────────────── */
+/* Main Landing Page */
 export default function Landing() {
   const navigate = useNavigate();
   const token = useAuthStore(s => s.token);

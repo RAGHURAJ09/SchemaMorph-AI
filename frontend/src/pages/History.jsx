@@ -4,7 +4,7 @@ import useAnalysisStore from '../store/useAnalysisStore'
 import api from '../api/client'
 import toast from 'react-hot-toast'
 
-/* ── Tiny stat card ──────────────────────────────────────────────────────── */
+/* Tiny stat card */
 function StatCard({ label, value, icon, color = '#1D9E75' }) {
   return (
     <div style={{
@@ -37,7 +37,7 @@ function StatCard({ label, value, icon, color = '#1D9E75' }) {
   )
 }
 
-/* ── Status badge ─────────────────────────────────────────────────────────── */
+/* Status badge */
 function StatusBadge({ status }) {
   const colors = {
     COMPLETED: { bg: 'rgba(29,158,117,0.12)', border: 'rgba(29,158,117,0.3)', text: '#1D9E75' },
@@ -57,7 +57,7 @@ function StatusBadge({ status }) {
   )
 }
 
-/* ── Custom Date Picker ─────────────────────────────────────────────────── */
+/* Custom Date Picker */
 const CustomDatePicker = ({ value, onChange, minDate, maxDate, highlightDate, placeholder, isOpen, setIsOpen, isStartDatePicker }) => {
   const containerRef = useRef(null)
   
@@ -265,7 +265,7 @@ const CustomDatePicker = ({ value, onChange, minDate, maxDate, highlightDate, pl
   )
 }
 
-/* ── Main component ───────────────────────────────────────────────────────── */
+/* Main component */
 export default function History() {
   const navigate = useNavigate()
   const [projects, setProjects] = useState([])

@@ -48,7 +48,7 @@ def generate_report(
     }
 
 
-# ── Private helpers ──────────────────────────────────────────────────────────
+# Private helpers
 
 def _build_services(partition, schema_result, ai_result) -> List[dict]:
     cluster_members: Dict[int, List[str]] = defaultdict(list)
@@ -134,34 +134,22 @@ def _table_to_ddl(tname, tdata, fk_by_table, service_tables, removed_fks_acc) ->
         to_c   = ", ".join(fk["to_columns"])
 
         if fk["to_table"] in service_tables:
-            # ── Intra-service FK: keep as-is ─────────────────────────────────
+            # Intra-service FK: keep as-is
             col_lines.append(
                 f"  FOREIGN KEY ({from_c}) REFERENCES {fk['to_table']} ({to_c})"
             )
         else:
-            # ── Cross-service FK: cannot be a DB-level constraint when each
-            #    service owns its own database.  Show 4 implementation options
-            #    so the developer can choose the right strategy. ────────────────
+            # Cross-service FK: cannot be a DB-level constraint across separate databases.
+            # Document the available integration strategies as SQL comments.
             service_name = fk["to_table"].replace("_", " ").title()
             col_lines.append(
                 f"\n"
-                f"  -- ╔══ CROSS-SERVICE RELATIONSHIP ══════════════════════════════════════╗\n"
-                f"  -- ║  {from_c} → {fk['to_table']}.{to_c}\n"
-                f"  -- ║  '{fk['to_table']}' belongs to a different service.\n"
-                f"  -- ║  Choose ONE of the following implementation strategies:\n"
-                f"  -- ╠══════════════════════════════════════════════════════════════════════╣\n"
-                f"  -- ║  [1] SHARED DATABASE  — keep the FK if both services share one DB:\n"
-                f"  -- ║      FOREIGN KEY ({from_c}) REFERENCES {fk['to_table']} ({to_c})\n"
-                f"  -- ║\n"
-                f"  -- ║  [2] API COMPOSITION  — validate via HTTP call before insert:\n"
-                f"  -- ║      GET /api/{fk['to_table']}/{{id}}  → 200 OK before writing\n"
-                f"  -- ║\n"
-                f"  -- ║  [3] EVENT-DRIVEN     — subscribe to {service_name}Created events,\n"
-                f"  -- ║      cache ids locally in a lookup table for fast validation.\n"
-                f"  -- ║\n"
-                f"  -- ║  [4] SAGA PATTERN     — use a distributed saga / outbox for\n"
-                f"  -- ║      transactional consistency across service boundaries.\n"
-                f"  -- ╚══════════════════════════════════════════════════════════════════════╝"
+                f"  -- Cross-service relationship: {from_c} -> {fk['to_table']}.{to_c}\n"
+                f"  -- '{fk['to_table']}' belongs to a different service. Options:\n"
+                f"  --   [1] Shared DB: keep FOREIGN KEY ({from_c}) REFERENCES {fk['to_table']} ({to_c})\n"
+                f"  --   [2] API Composition: validate via GET /api/{fk['to_table']}/{{id}} before insert\n"
+                f"  --   [3] Event-Driven: subscribe to {service_name}Created events and cache ids locally\n"
+                f"  --   [4] Saga Pattern: use an outbox/saga for cross-service consistency"
             )
             removed_fks_acc.append({
                 "from_table":   tname,

@@ -16,7 +16,7 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# ── CORS ────────────────────────────────────────────────────────────────────
+# CORS
 origins_env = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000")
 allowed_origins = [o.strip() for o in origins_env.split(",")]
 
@@ -28,7 +28,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ── Routes ──────────────────────────────────────────────────────────────────
+# Routes
 app.include_router(api_router, prefix="/api/v1")
 
 

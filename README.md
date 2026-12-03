@@ -152,12 +152,10 @@ SchemaMorph-AI/
 │   │   │   ├── Navbar.jsx         # Main navigation bar
 │   │   │   ├── QueryDiff.jsx      # Cross-service query viewer
 │   │   │   ├── ServicePanel.jsx   # Service details sidebar
-│   │   │   ├── Sidebar.jsx        # Navigation drawer
 │   │   │   ├── ValidationBadge.jsx # Validation status badge
 │   │   │   └── WebGLLoader.jsx    # Initial WebGL loading transition
 │   │   ├── data/
 │   │   │   └── sampleSchemas.js   # Preloaded sample schemas
-│   │   ├── lib/                   # Utility helpers
 │   │   ├── pages/
 │   │   │   ├── Dashboard.jsx      # Partition visualization & metrics
 │   │   │   ├── History.jsx        # Analysis run history
@@ -173,7 +171,6 @@ SchemaMorph-AI/
 │   │   ├── App.jsx                # Application router
 │   │   ├── index.css              # Global styles & theme definitions
 │   │   └── main.jsx               # React entry point
-│   ├── components.json            # Component registry config
 │   ├── jsconfig.json              # Path aliases
 │   ├── package.json               # Frontend dependencies
 │   ├── tailwind.config.js         # Tailwind configuration
