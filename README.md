@@ -1,19 +1,17 @@
 # SchemaMorph AI
 
-> **Intelligent Monolith-to-Microservices Database Decomposition Platform**  
-> Analyzes monolithic PostgreSQL schemas to extract modular, production-ready microservice boundaries using deterministic graph clustering and Google Gemini AI.
-
----
+> Monolith-to-microservices database decomposition platform.
+> Analyzes monolithic PostgreSQL schemas to extract modular microservice boundaries using graph clustering and Google Gemini.
 
 ## Overview
 
-Decomposing a legacy monolithic database into independently deployable microservices is notoriously difficult. Relying solely on generative LLMs introduces non-deterministic outputs and hallucinated schemas, while manual decomposition takes weeks of cross-dependency auditing.
+Splitting a monolithic database into separate microservices is hard to get right manually, and relying purely on an LLM gives different table groupings every time you run it.
 
-SchemaMorph AI solves this with a **deterministic-first, hybrid architecture**:
+SchemaMorph AI separates the math from the naming:
 
-1. **Mathematical Partitioning**: Extracts schema definitions and query logs via `sqlglot`, models structural relationships in `NetworkX`, and partitions the database using **Louvain Community Detection** based on explicit foreign keys and query co-access frequencies.
-2. **AI Semantic Narration**: Google Gemini AI inspects the deterministic clusters to assign domain-driven service names, generate architectural rationale, and suggest API boundaries for cross-cutting queries.
-3. **Automated Validation**: An independent rule-based engine verifies partition completeness, checks for circular dependencies, flags orphaned tables, and detects broken foreign-key constraints before producing output.
+1. **Graph Partitioning**: Extracts table schemas and query logs via `sqlglot`, builds a weighted dependency graph in `NetworkX`, and partitions tables using **Louvain Community Detection** based on foreign keys and query co-access frequencies.
+2. **AI Narration**: Google Gemini inspects the clusters to assign domain service names, write architectural rationale, and suggest fixes for cross-service queries.
+3. **Validation**: Rule-based checks verify partition completeness, flag circular dependencies, catch orphaned tables, and list broken foreign-key constraints before exporting DDL.
 
 ---
 
@@ -36,9 +34,9 @@ Most AI-assisted database refactoring tools struggle with repeatability. SchemaM
 - **Per-Service DDL Generation**: Generates clean, isolated SQL schemas for each identified service with external foreign keys decoupled.
 - **Dual Interactive Visualizations**: Side-by-side **Monolith Graph View** and **Microservice Graph View** powered by `@xyflow/react` and `@dagrejs/dagre` auto-layout for structural inspection.
 - **Modern Web Interface**: Built with React 18, Vite, Tailwind CSS, Framer Motion, and Three.js canvas backgrounds.
-- **Authentication & Access Control**: JWT token authentication with bcrypt password hashing, password complexity checks, email domain filtering, custom canvas-based CAPTCHA verification, protected sessions, and optional **TOTP two-factor authentication (2FA)** with backup codes.
+- **Authentication & Access Control**: JWT token authentication with bcrypt password hashing, password complexity checks, email domain filtering, custom canvas-based CAPTCHA verification, Google OAuth sign-in, protected sessions, and optional **TOTP two-factor authentication (2FA)** with backup codes.
 - **Persistent Project Management**: Project history tracking with session caching, metric overviews, and project deletion support.
-- **Exportable Documentation**: Comprehensive Markdown reports with structural metrics, service breakdowns, and query diff analysis.
+- **Exportable Documentation**: Markdown reports with structural metrics, service breakdowns, and query diff analysis.
 
 ---
 
@@ -75,7 +73,7 @@ flowchart TD
 - **Graph & Algorithms**: `networkx`, `python-louvain`
 - **AI / LLM**: Google Gemini via Google GenAI SDK (with deterministic fallback)
 - **Database**: Supabase PostgreSQL (production) / SQLite (local dev) — SQLAlchemy 2.0 ORM with connection pooling support
-- **Authentication**: `python-jose` (JWT / HS256), `passlib` (bcrypt), `pyotp` (TOTP 2FA)
+- **Authentication**: `python-jose` (JWT / HS256), `passlib` (bcrypt), `pyotp` (TOTP 2FA), `google-auth`
 - **Validation**: Pydantic v2
 - **Testing**: `pytest`, `pytest-asyncio`, `pytest-cov`
 
@@ -86,12 +84,13 @@ flowchart TD
 - **Graph Visualization**: `@xyflow/react` (React Flow) + `@dagrejs/dagre` auto-layout
 - **3D Graphics**: `Three.js`, `@react-three/fiber`, `@react-three/drei`
 - **State Management**: Zustand (auth + analysis stores)
-- **UI Components**: `react-hot-toast`, `react-syntax-highlighter`, `recharts`
+- **UI & Auth**: `react-hot-toast`, `@react-oauth/google`, `qrcode`
 - **Routing & HTTP**: `react-router-dom` v7, `axios` with JWT interceptor
 
 ### Infrastructure
+- **CI/CD**: GitHub Actions (`.github/workflows/ci.yml`)
+- **Hosting**: Vercel (frontend), Render (backend), Supabase PostgreSQL (transaction pooler)
 - **Containerization**: Docker & Docker Compose
-- **Database Hosting**: Supabase PostgreSQL (transaction pooler)
 - **Configuration**: Environment-based CORS and application settings
 
 ---
@@ -100,6 +99,8 @@ flowchart TD
 
 ```
 SchemaMorph-AI/
+├── .github/workflows/
+│   └── ci.yml                     # Lint, test, and Docker build checks
 ├── backend/
 │   ├── app/
 │   │   ├── __init__.py
@@ -110,7 +111,8 @@ SchemaMorph-AI/
 │   │   │   ├── dependencies.py    #   Database session lifecycle
 │   │   │   └── v1/
 │   │   │       ├── analysis.py    #   Pipeline execution & project sessions
-│   │   │       ├── auth.py        #   Authentication endpoints
+│   │   │       ├── auth.py        #   Auth & TOTP 2FA endpoints
+│   │   │       ├── google_auth.py #   Google OAuth login & verification
 │   │   │       ├── queries.py     #   Query log ingestion
 │   │   │       ├── router.py      #   API v1 root router
 │   │   │       └── schema.py      #   DDL file upload & processing
@@ -134,6 +136,7 @@ SchemaMorph-AI/
 │   │   ├── fixtures/              # Sample schemas and SQL test files
 │   │   ├── integration/           # API and end-to-end integration tests
 │   │   └── unit/                  # Parser, graph builder, AI engine, and security unit tests
+│   ├── Dockerfile
 │   ├── requirements.txt           # Python dependencies
 │   └── run.py                     # Local development runner
 │
@@ -158,12 +161,15 @@ SchemaMorph-AI/
 │   │   │   └── sampleSchemas.js   # Preloaded sample schemas
 │   │   ├── pages/
 │   │   │   ├── Dashboard.jsx      # Partition visualization & metrics
+│   │   │   ├── GoogleCallback.jsx # Google OAuth callback handler
 │   │   │   ├── History.jsx        # Analysis run history
 │   │   │   ├── Landing.jsx        # Product landing page
 │   │   │   ├── Login.jsx          # Login view
 │   │   │   ├── ProfileSettings.jsx# User settings
 │   │   │   ├── Register.jsx       # User registration
 │   │   │   ├── Team.jsx           # Project contributors
+│   │   │   ├── TwoFactorSetup.jsx # 2FA QR setup & backup codes
+│   │   │   ├── TwoFactorVerify.jsx# 2FA login verification
 │   │   │   └── Upload.jsx         # Schema & query ingestion page
 │   │   ├── store/
 │   │   │   ├── authStore.js       # Zustand auth store
@@ -171,9 +177,12 @@ SchemaMorph-AI/
 │   │   ├── App.jsx                # Application router
 │   │   ├── index.css              # Global styles & theme definitions
 │   │   └── main.jsx               # React entry point
+│   ├── Dockerfile
 │   ├── jsconfig.json              # Path aliases
+│   ├── nginx.conf
 │   ├── package.json               # Frontend dependencies
 │   ├── tailwind.config.js         # Tailwind configuration
+│   ├── vercel.json                # Vercel SPA & API rewrites
 │   └── vite.config.js             # Vite configuration
 │
 ├── docker-compose.yml             # Local multi-service orchestration
@@ -223,8 +232,14 @@ GEMINI_API_KEY=your-google-ai-api-key
 # JWT Signing Key
 SECRET_KEY=your-random-secret-key-minimum-32-bytes
 
-# CORS Configuration
+# CORS & Frontend URL
 ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+FRONTEND_URL=http://localhost:5173
+
+# Google OAuth (optional)
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/api/v1/auth/google/callback
 ```
 
 Start the FastAPI application:
@@ -276,6 +291,9 @@ All application endpoints are versioned under `/api/v1`. Protected routes requir
 | `POST` | `/api/v1/auth/2fa/setup` | Yes | Generate a TOTP secret and provisioning URI (QR code) |
 | `POST` | `/api/v1/auth/2fa/enable` | Yes | Enable 2FA after verifying a TOTP code; returns backup codes |
 | `POST` | `/api/v1/auth/2fa/disable` | Yes | Disable 2FA after confirming the user's password |
+| `GET`  | `/api/v1/auth/google/login` | No | Return Google OAuth authorization URL |
+| `GET`  | `/api/v1/auth/google/callback` | No | Handle Google OAuth redirect callback |
+| `POST` | `/api/v1/auth/google/verify` | No | Verify Google ID token from frontend sign-in button |
 | `GET`  | `/api/v1/auth/me` | No | Health check for authentication subsystem |
 | `POST` | `/api/v1/upload-schema` | Yes | Upload monolithic SQL DDL (file or raw text) |
 | `POST` | `/api/v1/upload-queries` | Yes | Attach query logs to an active analysis session |
@@ -328,9 +346,9 @@ SchemaMorph AI supports optional **time-based one-time password (TOTP)** two-fac
 
 ## Testing
 
-The project maintains comprehensive unit and integration test coverage across the decomposition engine, parser edge cases, graph construction, and security modules.
+Unit and integration tests cover the schema/query parsers, graph clustering, AI fallback, security rules, and API pipeline.
 
-### Backend Test Coverage (91 Tests)
+### Backend Test Suite (91 Tests)
 
 ```bash
 cd backend
@@ -364,6 +382,7 @@ npm run build
 | `/` | Public | Landing page with 3D visualization |
 | `/login` | Public | User authentication |
 | `/register` | Public | Account creation with CAPTCHA validation |
+| `/auth/google/callback` | Public | Google OAuth redirect callback |
 | `/2fa-verify` | Public (temp token) | Two-factor authentication verification step during login |
 | `/upload` | Protected | DDL and workload query ingestion |
 | `/2fa-setup` | Protected | Enable / manage two-factor authentication |
@@ -384,4 +403,4 @@ npm run build
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE` for details.
+This project is licensed under the MIT License.
