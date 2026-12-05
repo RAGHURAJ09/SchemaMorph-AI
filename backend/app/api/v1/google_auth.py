@@ -7,6 +7,7 @@ Flows supported:
 """
 
 import os
+from urllib.parse import urlencode
 from dotenv import load_dotenv, find_dotenv
 
 load_dotenv(find_dotenv())
@@ -67,7 +68,7 @@ def google_login(request: Request):
         "access_type": "offline",
         "prompt": "select_account",
     }
-    query = "&".join(f"{k}={v}" for k, v in params.items())
+    query = urlencode(params)
     auth_url = f"{GOOGLE_AUTH_URL}?{query}"
     return {"auth_url": auth_url}
 

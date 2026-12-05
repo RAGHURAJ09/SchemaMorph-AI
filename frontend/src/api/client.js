@@ -84,6 +84,11 @@ export const loginWithGoogle = async (credential) => {
   return data
 }
 
+export const getGoogleLoginUrl = async () => {
+  const { data } = await api.get('/auth/google/login')
+  return data.auth_url
+}
+
 // Schema
 
 export const uploadSchemaFile = async (file) => {

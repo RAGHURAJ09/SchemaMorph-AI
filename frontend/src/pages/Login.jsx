@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { login, loginWithGoogle } from '../api/client'
+import { login, loginWithGoogle, getGoogleLoginUrl } from '../api/client'
 import { GoogleLogin } from '@react-oauth/google'
 import useAuthStore from '../store/authStore'
 import FloatingNav from '../components/FloatingNav'
@@ -117,6 +117,17 @@ export default function Login() {
     toast.error('Google login was cancelled or failed.')
   }
 
+  const handleGoogleRedirect = async () => {
+    setLoading(true)
+    try {
+      const authUrl = await getGoogleLoginUrl()
+      window.location.href = authUrl
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'Could not start Google sign-in.')
+      setLoading(false)
+    }
+  }
+
 
   return (
     <div style={{ minHeight:'100vh', background:'transparent', display:'flex', alignItems:'center', justifyContent:'center', padding:'24px', paddingTop:'86px', fontFamily:'Inter,system-ui,sans-serif', position:'relative' }}>
@@ -209,7 +220,7 @@ export default function Login() {
             </div>
 
             {/* Google Sign-In */}
-            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: '100%' }}>
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
                 onError={handleGoogleError}
@@ -219,6 +230,22 @@ export default function Login() {
                 text="continue_with"
                 width="368"
               />
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleGoogleRedirect}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'rgba(255,255,255,0.55)',
+                  fontSize: 12,
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  textDecoration: 'underline',
+                  padding: '2px 4px',
+                }}
+              >
+                {loading ? 'Redirecting to Google...' : 'Popup blocked? Use Google redirect instead'}
+              </button>
             </div>
 
         </form>
